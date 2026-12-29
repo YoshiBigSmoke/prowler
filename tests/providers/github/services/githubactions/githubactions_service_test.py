@@ -254,6 +254,17 @@ class TestGithubActionsService:
             result = service._run_zizmor("/tmp/test")
             assert result == []
 
+    def test_run_zizmor_is_offline(self):
+        mock_process = MagicMock()
+        mock_process.stdout = "[]"
+        mock_process.stderr = ""
+
+        with patch("subprocess.run", return_value=mock_process) as mock_run:
+            service = GithubActions.__new__(GithubActions)
+            service._run_zizmor("/tmp/test")
+
+        assert "--offline" in mock_run.call_args.args[0]
+
     def test_clone_repository_with_token(self):
         with (
             patch("tempfile.mkdtemp", return_value="/tmp/test"),

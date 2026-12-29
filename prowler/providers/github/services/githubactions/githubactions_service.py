@@ -117,8 +117,10 @@ class GithubActions(GithubService):
 
     def _run_zizmor(self, directory: str) -> list[dict]:
         try:
+            # zizmor picks up GH_TOKEN or GITHUB_TOKEN from the environment and
+            # aborts if GitHub rejects it, so results must not depend on them.
             process = subprocess.run(
-                ["zizmor", directory, "--format", "json"],
+                ["zizmor", directory, "--offline", "--format", "json"],
                 capture_output=True,
                 text=True,
                 timeout=1800,
